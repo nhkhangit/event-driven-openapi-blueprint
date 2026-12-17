@@ -1,0 +1,62 @@
+openapi: 3.1.0
+info:
+  title: Event-Driven Partner OpenAPI Contract
+  version: 1.0.0
+  description: Generic reference OpenAPI specification with idempotent request semantics and webhook callbacks.
+paths:
+  /api/v1/transfers:
+    post:
+      summary: Submit an idempotent partner transfer instruction
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            minLength: 8
+            maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransferRequest"
+      responses:
+        "202":
+          description: Accepted for asynchronous Kafka settlement pipeline
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransferReceipt"
+        "409":
+          description: Idempotency key reused with conflicting payload
+components:
+  schemas:
+    TransferRequest:
+      type: object
+      required: [partnerReference, sourceAccount, targetAccount, amountCents, currency]
+      properties:
+        partnerReference:
+          type: string
+        sourceAccount:
+          type: string
+        targetAccount:
+          type: string
+        amountCents:
+          type: integer
+          minimum: 1
+        currency:
+          type: string
+          pattern: "^[A-Z]{3}$"
+    TransferReceipt:
+      type: object
+      required: [instructionId, status, acceptedAt]
+      properties:
+        instructionId:
+          type: string
+        status:
+          type: string
+          enum: [ACCEPTED, COMPLETED, REJECTED]
+        acceptedAt:
+          type: string
+          format: date-time
