@@ -31,6 +31,8 @@ sequenceDiagram
 - **Webhook Security (`WebhookSigner.java`):** Constant-time HMAC-SHA256 payload signing & capped exponential backoff.
 - **API & Event Contracts:** [`openapi/partner-payments-v1.yaml`](./openapi/partner-payments-v1.yaml) and [`kafka/events-schema.json`](./kafka/events-schema.json).
 
+**Try the receiving side.** A delivery notification times out and arrives three times. Which identifier keeps the customer from earning points twice? [Work through the webhook retries and outbox exercise in Vietnamese](https://geometal.store/system-design/webhook).
+
 ## Build & Verify
 
 ```bash
